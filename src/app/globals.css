@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  /* Background: hitam pekat, bukan abu-abu gelap — sesuai referensi Square UI */
+  --color-bg: #000000;
+  --color-bg-elevated: #0a0a0f;
+
+  /* Card: abu sangat gelap dengan border tipis semi-transparan */
+  --color-card: #101014;
+  --color-card-hover: #16161c;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.14);
+
+  /* Aksen ungu-violet, diambil dari gradient logo "W" */
+  --color-primary: #7c3aed;
+  --color-primary-dark: #4c1d95;
+  --color-primary-light: #a78bfa;
+
+  --color-text: #f4f4f5;
+  --color-text-muted: #a1a1aa;
+  --color-text-faint: #6b6b73;
+
+  --color-positive: #34d399;
+  --color-negative: #f87171;
+
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html.light {
+  color-scheme: light;
+  --color-bg: #f7f7fb;
+  --color-bg-elevated: #ffffff;
+  --color-card: #ffffff;
+  --color-card-hover: #f4f4f8;
+  --color-border: rgba(0, 0, 0, 0.08);
+  --color-border-strong: rgba(0, 0, 0, 0.14);
+  --color-text: #101014;
+  --color-text-muted: #52525b;
+  --color-text-faint: #8b8b93;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+/* Kartu dasar dipakai di seluruh dashboard — border tipis, radius besar,
+   sesuai token design system Section 8 di project brief. */
+.ws-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ws-card:hover {
+  border-color: var(--color-border-strong);
+}
+
+.ws-gradient-primary {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+}
+
+.ws-pill {
+  border-radius: var(--radius-pill);
+}
+
+/* Scrollbar tipis, konsisten dengan estetika "banyak whitespace, minimal border" */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Focus ring yang tetap terlihat jelas — aksesibilitas keyboard */
+:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
