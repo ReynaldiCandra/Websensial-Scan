@@ -3,12 +3,15 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { BUSINESS_CATEGORIES } from "@/lib/constants";
+import { BUSINESS_CATEGORIES, CITY_OPTIONS } from "@/lib/constants";
 import { Search, Globe, Phone, CheckCircle2, ExternalLink, Loader2 } from "lucide-react";
 import type { ScanResult } from "@/types";
 
 export default function ProspectingPage() {
-  const [city, setCity] = useState("");
+  const CUSTOM_CITY_VALUE = "__custom__";
+  const [citySelect, setCitySelect] = useState(CITY_OPTIONS[0] as string);
+  const [customCity, setCustomCity] = useState("");
+  const city = citySelect === CUSTOM_CITY_VALUE ? customCity : citySelect;
   const [categoryIdx, setCategoryIdx] = useState(0);
   const [results, setResults] = useState<ScanResult[]>([]);
   const [fromCache, setFromCache] = useState(false);
@@ -90,35 +93,73 @@ export default function ProspectingPage() {
           onSubmit={(e) => {
             e.preventDefault();
             if (city.trim().length < 2) {
-              setValidationError("Isi nama kota dulu (minimal 2 huruf) sebelum mencari.");
+              setValidationError(
+                citySelect === CUSTOM_CITY_VALUE
+                  ? "Isi nama kota dulu (minimal 2 huruf) sebelum mencari."
+                  : "Pilih kota dulu sebelum mencari."
+              );
               return;
             }
             setValidationError(null);
             searchMutation.mutate();
           }}
-          className="flex flex-col sm:flex-row gap-3"
+          className="flex flex-col gap-4"
         >
-          <input
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            placeholder="Nama kota, mis. Bandung"
-            className="flex-1 bg-transparent border border-[var(--color-border)] rounded-xl px-4 py-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-primary)] outline-none"
-          />
-          <select
-            value={categoryIdx}
-            onChange={(e) => setCategoryIdx(Number(e.target.value))}
-            className="bg-[var(--color-bg-elevated)] border border-[var(--color-border)] rounded-xl px-4 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-          >
-            {BUSINESS_CATEGORIES.map((cat, idx) => (
-              <option key={cat.osmTag} value={idx}>
-                {cat.label}
-              </option>
-            ))}
-          </select>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-[var(--color-text)] mb-1">
+                Kota
+              </label>
+              <p className="text-xs text-[var(--color-text-faint)] mb-2">
+                Area yang mau di-scan. Pilih "Kota lainnya" kalau kotanya tidak ada di daftar.
+              </p>
+              <select
+                value={citySelect}
+                onChange={(e) => setCitySelect(e.target.value)}
+                className="w-full bg-[var(--color-bg-elevated)] border border-[var(--color-border)] rounded-xl px-4 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
+              >
+                {CITY_OPTIONS.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+                <option value={CUSTOM_CITY_VALUE}>Kota lainnya (ketik manual)</option>
+              </select>
+              {citySelect === CUSTOM_CITY_VALUE && (
+                <input
+                  value={customCity}
+                  onChange={(e) => setCustomCity(e.target.value)}
+                  placeholder="Nama kota, mis. Cikarang"
+                  className="mt-2 w-full bg-transparent border border-[var(--color-border)] rounded-xl px-4 py-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-primary)] outline-none"
+                />
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-[var(--color-text)] mb-1">
+                Kategori Bisnis
+              </label>
+              <p className="text-xs text-[var(--color-text-faint)] mb-2">
+                Jenis usaha yang dicari — toko fisik maupun kantor/perusahaan jasa.
+              </p>
+              <select
+                value={categoryIdx}
+                onChange={(e) => setCategoryIdx(Number(e.target.value))}
+                className="w-full bg-[var(--color-bg-elevated)] border border-[var(--color-border)] rounded-xl px-4 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
+              >
+                {BUSINESS_CATEGORIES.map((cat, idx) => (
+                  <option key={cat.osmTag} value={idx}>
+                    {cat.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
           <button
             type="submit"
             disabled={searchMutation.isPending}
-            className="ws-gradient-primary text-white px-5 py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-60"
+            className="ws-gradient-primary text-white px-5 py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-60 w-full sm:w-fit sm:self-end"
           >
             {searchMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
             Cari
