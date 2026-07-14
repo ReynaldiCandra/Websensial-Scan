@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { searchBusinesses } from "@/lib/overpass";
 
+// Overpass untuk kota besar bisa lambat — extend dari default Vercel (10s)
+// ke batas maksimal yang diizinkan Hobby plan.
+export const maxDuration = 60;
+
 const schema = z.object({
   city: z.string().min(2),
   category: z.string().min(1),

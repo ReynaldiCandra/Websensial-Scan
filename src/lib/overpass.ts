@@ -54,7 +54,7 @@ async function queryOverpass(query: string): Promise<any> {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         // Overpass kota besar bisa lambat — kasih ruang, tapi tetap dibatasi
         // supaya tidak nyantol lewat batas timeout Vercel function.
-        signal: AbortSignal.timeout(25_000),
+        signal: AbortSignal.timeout(55_000),
       });
       if (!res.ok) throw new Error(`Overpass respond ${res.status}`);
       return await res.json();
@@ -124,12 +124,12 @@ export async function searchBusinesses(city: string, category: string, osmTag: s
       const bbox = await geocodeCity(city);
       const [key, value] = osmTag.split("=");
       const query = `
-        [out:json][timeout:20];
+        [out:json][timeout:50];
         (
           node["${key}"="${value}"](${bbox.south},${bbox.west},${bbox.north},${bbox.east});
           way["${key}"="${value}"](${bbox.south},${bbox.west},${bbox.north},${bbox.east});
         );
-        out center tags;
+        out center tags 200;
       `;
       const data = await queryOverpass(query);
       rawResults = parseOverpassElements(data.elements ?? []);

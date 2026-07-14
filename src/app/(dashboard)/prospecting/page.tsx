@@ -13,6 +13,7 @@ export default function ProspectingPage() {
   const [results, setResults] = useState<ScanResult[]>([]);
   const [fromCache, setFromCache] = useState(false);
   const [importedIds, setImportedIds] = useState<Set<string>>(new Set());
+  const [validationError, setValidationError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   const searchMutation = useMutation({
@@ -88,7 +89,11 @@ export default function ProspectingPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (city.trim().length < 2) return;
+            if (city.trim().length < 2) {
+              setValidationError("Isi nama kota dulu (minimal 2 huruf) sebelum mencari.");
+              return;
+            }
+            setValidationError(null);
             searchMutation.mutate();
           }}
           className="flex flex-col sm:flex-row gap-3"
@@ -120,6 +125,9 @@ export default function ProspectingPage() {
           </button>
         </form>
 
+        {validationError && (
+          <p className="mt-3 text-sm text-[var(--color-negative)]">{validationError}</p>
+        )}
         {searchMutation.isError && (
           <p className="mt-3 text-sm text-[var(--color-negative)]">
             {(searchMutation.error as Error).message}
